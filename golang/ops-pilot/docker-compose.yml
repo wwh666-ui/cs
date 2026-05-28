@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: opspilot-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: opspilot123
+      MYSQL_DATABASE: opspilot
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - opspilot-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: opspilot-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - opspilot-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    container_name: opspilot-backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+      - redis
+    environment:
+      - GIN_MODE=release
+    volumes:
+      - ./configs:/app/configs
+    networks:
+      - opspilot-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    container_name: opspilot-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - opspilot-network
+
+networks:
+  opspilot-network:
+    driver: bridge
+
+volumes:
+  mysql_data:

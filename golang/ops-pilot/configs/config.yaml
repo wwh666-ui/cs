@@ -1,0 +1,41 @@
+server:
+  port: 8080
+  mode: debug # debug/release
+
+database:
+  host: 127.0.0.1
+  port: 3306
+  username: root
+  password: opspilot123
+  dbname: opspilot
+  charset: utf8mb4
+  max_open_conns: 100
+  max_idle_conns: 10
+
+redis:
+  host: 127.0.0.1
+  port: 6379
+  password: ""
+  db: 0
+  pool_size: 10
+
+jwt:
+  secret: opspilot-jwt-secret-key-2024
+  expire: 24h
+
+cors:
+  allow_origins:
+    - http://localhost:5173
+    - http://127.0.0.1:5173
+    - http://localhost
+    - http://127.0.0.1
+  allow_methods:
+    - GET
+    - POST
+    - PUT
+    - DELETE
+    - OPTIONS
+  allow_headers:
+    - Authorization
+    - Content-Type
+    - X-Requested-With
